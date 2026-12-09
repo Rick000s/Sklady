@@ -1,9 +1,11 @@
 package com.example.sklady.managers;
 
 import com.example.sklady.datastructures.AbstrFIFO;
+import com.example.sklady.datastructures.AbstrHeap;
 import com.example.sklady.datastructures.AbstrTable;
 import com.example.sklady.enums.eTypProhl;
 import com.example.sklady.enums.enumPozice;
+import com.example.sklady.enums.enumPriorita;
 import com.example.sklady.enums.enumSklad;
 import com.example.sklady.models.Produkt;
 
@@ -15,6 +17,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
@@ -36,6 +39,97 @@ public class AgendaSklady {
     private final AbstrTable<String, Produkt> tabulka = new AbstrTable<>();
     private final Random random = new Random();
     private int pocet = 0;
+    private enumPriorita kriterium = enumPriorita.CENA;
+    private final AbstrHeap<String, Produkt> halda = new AbstrHeap<>(vytvorKomparator(kriterium), Produkt::getId);
+
+    public static Comparator<Produkt> vytvorKomparator(enumPriorita typ) { // колишній поровней
+        return (a, b) -> {
+            float hodnotaA;
+            float hodnotaB;
+            if (typ == enumPriorita.CENA) { // просто вибір за пріорітою
+                hodnotaA = a.getCena();
+                hodnotaB = b.getCena();
+            } else { // кількість
+                hodnotaA = a.getMnozstvi();
+                hodnotaB = b.getMnozstvi();
+            }
+            if (hodnotaA != hodnotaB) {
+                return Float.compare(hodnotaA, hodnotaB);
+            }
+            return b.getId().compareTo(a.getId());
+        };
+    }
+
+    public void vybudujPrioritniFrontu() {
+        if (pocet == 0) {
+            halda.zrus();
+            return;
+        }
+        Produkt[] pole = new Produkt[pocet];
+        Iterator<Produkt> iterator = tabulka.vytvorIterator(eTypProhl.SIRKA);
+        int index = 0;
+        while (iterator.hasNext()) {
+            pole[index] = iterator.next();
+            index++;
+        }
+        halda.vybuduj(pole);
+    }
+
+    public void zmenKriteriumPriority(enumPriorita typ) {
+        if (typ == null) return;
+        kriterium = typ;
+        halda.reorganizuj(vytvorKomparator(typ));
+    }
+
+    public enumPriorita getKriterium() {
+        return kriterium;
+    }
+
+    public boolean zmenCenu(String id, float novaCena) {
+        if (novaCena < 0 || Float.isNaN(novaCena) || Float.isInfinite(novaCena)) return false;
+        Produkt produkt = tabulka.najdi(id);
+        if (produkt == null) return false;
+
+        produkt.setCena(novaCena);
+        if (kriterium == enumPriorita.CENA) {
+            halda.aktualizujPrioritu(id);
+        }
+        return true;
+    }
+
+    public boolean zmenMnozstvi(String id, int noveMnozstvi) {
+        if (noveMnozstvi < 0) return false;
+        Produkt produkt = tabulka.najdi(id);
+        if (produkt == null) return false;
+
+        produkt.setMnozstvi(noveMnozstvi);
+        if (kriterium == enumPriorita.MNOZSTVI) {
+            halda.aktualizujPrioritu(id);
+        }
+        return true;
+    }
+
+    public Produkt select(int k) {
+        return halda.select(k);
+    }
+
+    public int rank(String id) {
+        return halda.rank(id);
+    }
+
+    public Produkt zpristupniMaxProdukt() {
+        return halda.zpristupniMax();
+    }
+
+    public Produkt odeberMaxProdukt() {
+        Produkt max = halda.zpristupniMax();
+        if (max == null) return null;
+        return odeber(max.getId());
+    }
+
+    public Iterator<Produkt> vytvorIteratorHaldy(eTypProhl typ) {
+        return halda.vytvorIterator(typ);
+    }
 
     public Produkt najdi(String id) {
         return tabulka.najdi(id);
@@ -51,6 +145,7 @@ public class AgendaSklady {
         produkt.setSklad(sklad);
         sklady.vlozProdukt(produkt, pozice, sklad);
         tabulka.vloz(id, produkt);
+        halda.vloz(produkt);
         pocet++;
         return true;
     }
@@ -60,6 +155,7 @@ public class AgendaSklady {
         if (produkt == null) return null;
 
         sklady.odeberProduktPodleId(produkt.getSklad(), id);
+        halda.odeber(id);
         pocet--;
         return produkt;
     }
@@ -237,12 +333,14 @@ public class AgendaSklady {
         if (sklad == null) {
             sklady.zrus(null);
             tabulka.zrus();
+            halda.zrus();
             pocet = 0;
             return;
         }
 
         for (Produkt produkt : sklady.zobrazProduktyList(sklad)) {
             tabulka.odeber(produkt.getId());
+            halda.odeber(produkt.getId());
             pocet--;
         }
         sklady.zrus(sklad);

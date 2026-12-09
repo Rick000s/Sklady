@@ -5,6 +5,8 @@
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
@@ -17,49 +19,103 @@
   </padding>
 
   <HBox spacing="10.0" alignment="CENTER_LEFT">
+    <Label text="Data:" style="-fx-font-weight: bold;" />
     <Button text="📂 Načíst CSV" onAction="#onLoadDataClick" style="-fx-cursor: hand;" />
     <TextField fx:id="txtPocetGeneruj" text="20" promptText="Počet" prefWidth="60.0" />
     <Button text="Generuj" onAction="#onGenerujClick" style="-fx-cursor: hand;" />
     <Button text="💾 Uložit do souboru" onAction="#onSaveClick" style="-fx-cursor: hand;" />
     <Separator orientation="VERTICAL" />
-    <Label text="Sklad:" />
-    <ComboBox fx:id="comboSklady" prefWidth="120.0" onAction="#onSkladSelected" />
-    <Button text="Zobrazit vše" onAction="#onShowAllClick" style="-fx-cursor: hand;" />
-    <Separator orientation="VERTICAL" />
     <Button text="➕ Vložit" onAction="#onAddProductClick" style="-fx-cursor: hand;" />
     <Button text="❌ Odebrat" onAction="#onRemoveProductClick" style="-fx-cursor: hand;" />
-    <Button text="➡ Přesunout" fx:id="btnMove" onAction="#onMoveProductClick" disable="true" style="-fx-cursor: hand;" />
-    <Button text="✖ Zrušit" onAction="#onClearClick" style="-fx-cursor: hand;" />
   </HBox>
 
-  <HBox spacing="10.0" alignment="CENTER_LEFT">
-    <Button text="📊 Průměrná cena" onAction="#onAveragePriceClick" style="-fx-cursor: hand;" />
-    <Label fx:id="lblAveragePrice" text="Cena: -" style="-fx-font-weight: bold;" />
-    <TextField fx:id="txtLimit" promptText="Limit množství" prefWidth="110.0" />
-    <Button text="Filtrovat" onAction="#onFilterLimitClick" style="-fx-cursor: hand;" />
-    <Separator orientation="VERTICAL" />
-    <Button text="⏮ První" onAction="#onFirstClick" style="-fx-cursor: hand;" />
-    <Button text="◀ Předchozí" onAction="#onPreviousClick" style="-fx-cursor: hand;" />
-    <Button text="▶ Následník" onAction="#onNextClick" style="-fx-cursor: hand;" />
-    <Button text="⏭ Poslední" onAction="#onLastClick" style="-fx-cursor: hand;" />
-  </HBox>
+  <TabPane tabClosingPolicy="UNAVAILABLE">
+    <Tab text="A – Sklady (seznamy)">
+      <VBox spacing="8.0">
+        <padding>
+          <Insets bottom="8.0" left="8.0" right="8.0" top="8.0" />
+        </padding>
+        <HBox spacing="10.0" alignment="CENTER_LEFT">
+          <Label text="Sklad:" />
+          <ComboBox fx:id="comboSklady" prefWidth="120.0" onAction="#onSkladSelected" />
+          <Button text="Zobrazit vše" onAction="#onShowAllClick" style="-fx-cursor: hand;" />
+          <Button text="➡ Přesunout" fx:id="btnMove" onAction="#onMoveProductClick" disable="true" style="-fx-cursor: hand;" />
+          <Button text="✖ Zrušit" onAction="#onClearClick" style="-fx-cursor: hand;" />
+        </HBox>
+        <HBox spacing="10.0" alignment="CENTER_LEFT">
+          <Button text="⏮ První" onAction="#onFirstClick" style="-fx-cursor: hand;" />
+          <Button text="◀ Předchozí" onAction="#onPreviousClick" style="-fx-cursor: hand;" />
+          <Button text="▶ Následník" onAction="#onNextClick" style="-fx-cursor: hand;" />
+          <Button text="⏭ Poslední" onAction="#onLastClick" style="-fx-cursor: hand;" />
+          <Separator orientation="VERTICAL" />
+          <Button text="📊 Průměrná cena" onAction="#onAveragePriceClick" style="-fx-cursor: hand;" />
+          <Label fx:id="lblAveragePrice" text="Cena: -" style="-fx-font-weight: bold;" />
+          <Separator orientation="VERTICAL" />
+          <TextField fx:id="txtLimit" promptText="Limit množství" prefWidth="110.0" />
+          <Button text="Filtrovat" onAction="#onFilterLimitClick" style="-fx-cursor: hand;" />
+        </HBox>
+      </VBox>
+    </Tab>
 
-  <HBox spacing="10.0" alignment="CENTER_LEFT">
-    <Label text="ID:" />
-    <TextField fx:id="txtHledaneId" promptText="P001" prefWidth="80.0" onAction="#onNajdiClick" />
-    <Button text="🔍 Najdi" onAction="#onNajdiClick" style="-fx-cursor: hand;" />
-    <Separator orientation="VERTICAL" />
-    <Label text="Rozsah od:" />
-    <TextField fx:id="txtIdOd" promptText="P010" prefWidth="80.0" />
-    <Label text="do:" />
-    <TextField fx:id="txtIdDo" promptText="P020" prefWidth="80.0" onAction="#onNajdiVRozsahuClick" />
-    <Button text="Najdi v rozsahu" onAction="#onNajdiVRozsahuClick" style="-fx-cursor: hand;" />
-    <Separator orientation="VERTICAL" />
-    <Button text="Strom do hloubky" onAction="#onHloubkaClick" style="-fx-cursor: hand;" />
-    <Button text="Strom do šířky" onAction="#onSirkaClick" style="-fx-cursor: hand;" />
-    <Button text="Vybuduj" onAction="#onVybudujClick" style="-fx-cursor: hand;" />
-    <Button text="Zobrazit strom" onAction="#onZobrazStromClick" style="-fx-cursor: hand;" />
-  </HBox>
+    <Tab text="B – Strom (BVS)">
+      <VBox spacing="8.0">
+        <padding>
+          <Insets bottom="8.0" left="8.0" right="8.0" top="8.0" />
+        </padding>
+        <HBox spacing="10.0" alignment="CENTER_LEFT">
+          <Label text="ID:" />
+          <TextField fx:id="txtHledaneId" promptText="P001" prefWidth="80.0" onAction="#onNajdiClick" />
+          <Button text="🔍 Najdi" onAction="#onNajdiClick" style="-fx-cursor: hand;" />
+          <Separator orientation="VERTICAL" />
+          <Label text="Rozsah od:" />
+          <TextField fx:id="txtIdOd" promptText="P010" prefWidth="80.0" />
+          <Label text="do:" />
+          <TextField fx:id="txtIdDo" promptText="P020" prefWidth="80.0" onAction="#onNajdiVRozsahuClick" />
+          <Button text="Najdi v rozsahu" onAction="#onNajdiVRozsahuClick" style="-fx-cursor: hand;" />
+        </HBox>
+        <HBox spacing="10.0" alignment="CENTER_LEFT">
+          <Button text="Strom do hloubky" onAction="#onHloubkaClick" style="-fx-cursor: hand;" />
+          <Button text="Strom do šířky" onAction="#onSirkaClick" style="-fx-cursor: hand;" />
+          <Button text="Vybuduj" onAction="#onVybudujClick" style="-fx-cursor: hand;" />
+          <Button text="Zobrazit strom" onAction="#onZobrazStromClick" style="-fx-cursor: hand;" />
+        </HBox>
+      </VBox>
+    </Tab>
+
+    <Tab text="C – Halda (prioritní fronta)">
+      <VBox spacing="8.0">
+        <padding>
+          <Insets bottom="8.0" left="8.0" right="8.0" top="8.0" />
+        </padding>
+        <HBox spacing="10.0" alignment="CENTER_LEFT">
+          <Label text="Kritérium:" />
+          <ComboBox fx:id="comboKriterium" prefWidth="120.0" />
+          <Button text="Reorganizovat" onAction="#onReorganizujClick" style="-fx-cursor: hand;" />
+          <Button text="Vybudovat haldu" onAction="#onVybudujHalduClick" style="-fx-cursor: hand;" />
+          <Separator orientation="VERTICAL" />
+          <Button text="⭐ Zobrazit max" onAction="#onZobrazMaxClick" style="-fx-cursor: hand;" />
+          <Button text="Odebrat max" onAction="#onOdeberMaxClick" style="-fx-cursor: hand;" />
+          <Separator orientation="VERTICAL" />
+          <Button text="Podle priority" onAction="#onPodlePriorityClick" style="-fx-cursor: hand;" />
+          <Button text="Halda do šířky" onAction="#onHaldaSirkaClick" style="-fx-cursor: hand;" />
+          <Button text="Halda do hloubky" onAction="#onHaldaHloubkaClick" style="-fx-cursor: hand;" />
+          <Button text="Zobrazit haldu" onAction="#onZobrazHalduClick" style="-fx-cursor: hand;" />
+        </HBox>
+        <HBox spacing="10.0" alignment="CENTER_LEFT">
+          <Label text="k:" />
+          <TextField fx:id="txtSelectK" promptText="1" prefWidth="50.0" onAction="#onSelectClick" />
+          <Button text="Select(k)" onAction="#onSelectClick" style="-fx-cursor: hand;" />
+          <Separator orientation="VERTICAL" />
+          <Label text="ID:" />
+          <TextField fx:id="txtRankId" promptText="P001" prefWidth="80.0" onAction="#onRankClick" />
+          <Button text="Rank(id)" onAction="#onRankClick" style="-fx-cursor: hand;" />
+          <Separator orientation="VERTICAL" />
+          <Button text="Změnit cenu" onAction="#onZmenCenuClick" style="-fx-cursor: hand;" />
+          <Button text="Změnit množství" onAction="#onZmenMnozstviClick" style="-fx-cursor: hand;" />
+        </HBox>
+      </VBox>
+    </Tab>
+  </TabPane>
 
   <Label fx:id="lblDetail" text="Produkt: -" />
 
